@@ -1,0 +1,17 @@
+# Deep Learning
+torch==2.15.0
+torchvision==0.29.2
+lightning==2.6.6
+torchmetrics==1.9.0
+
+# Image Processing
+pillow==13.0.0
+
+# Numerical Computing
+numpy==2.5.4
+
+# Machine Learning
+scikit-learn==1.9.1
+
+# Data Visualization
+matplotlib==3.11.2
