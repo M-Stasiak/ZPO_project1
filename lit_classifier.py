@@ -5,12 +5,15 @@ import torchmetrics
 
 
 class LitClassifier(L.LightningModule):
-    def __init__(self, model: nn.Module, learning_rate: float = 1e-3):
+    def __init__(self, model: nn.Module, learning_rate: float = 1e-3, class_weights: list[float] | None = None):
         super().__init__()
         self.save_hyperparameters(ignore=["model"])
 
         self.model = model
-        self.loss = nn.CrossEntropyLoss()
+
+        weights = torch.tensor(class_weights, dtype=torch.float32) if class_weights is not None else None
+        self.loss = nn.CrossEntropyLoss(weight=weights)
+        self.val_loss = nn.CrossEntropyLoss()
 
         self.val_accuracy = torchmetrics.Accuracy(task="binary")
         self.val_precision = torchmetrics.Precision(task="binary")
@@ -34,7 +37,7 @@ class LitClassifier(L.LightningModule):
         x, y = batch
 
         y_hat = self(x)
-        loss = self.loss(y_hat, y)
+        loss = self.val_loss(y_hat, y)
 
         preds = torch.argmax(y_hat, dim=1)
         self.val_accuracy.update(preds, y)

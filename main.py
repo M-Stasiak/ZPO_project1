@@ -10,7 +10,7 @@ from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from sklearn.model_selection import train_test_split
 from torch.utils.data import Subset
 
-from config import (PROJECT_DIR, DATASET_DIR, ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, VAL_SIZE)
+from config import (PROJECT_DIR, DATASET_DIR, ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, VAL_SIZE, CLASS_WEIGHTS)
 from dataset import WoolInsulationPipesDataset
 from lit_classifier import LitClassifier
 from models.basic_cnn import BasicCNN
@@ -34,7 +34,7 @@ if __name__ == "__main__":
     checkpoint = ModelCheckpoint(monitor="val_f1", mode="max", save_top_k=1)
 
     cnn = BasicCNN(num_classes=2)
-    model = LitClassifier(cnn, learning_rate=LEARNING_RATE)
+    model = LitClassifier(cnn, learning_rate=LEARNING_RATE, class_weights=CLASS_WEIGHTS)
     trainer = L.Trainer(max_epochs=EPOCHS, accelerator=ACCELERATOR, devices=1, callbacks=[checkpoint], log_every_n_steps=1)
 
     trainer.fit(model=model, train_dataloaders=train_dataloader, val_dataloaders=val_dataloader)
