@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from sklearn.model_selection import train_test_split
 from torch.utils.data import Subset
+from torchvision import transforms
 
 from config import (PROJECT_DIR, DATASET_DIR, ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, VAL_SIZE, CLASS_WEIGHTS)
 from dataset import WoolInsulationPipesDataset
@@ -19,11 +20,31 @@ if __name__ == "__main__":
 
     L.seed_everything(RANDOM_SEED)
 
-    convert_to_tensor = torchvision.transforms.ToTensor()
-    dataset = WoolInsulationPipesDataset(root=DATASET_DIR, transform=convert_to_tensor)
+    train_transform = transforms.Compose([
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomVerticalFlip(p=0.5),
+        transforms.RandomRotation(degrees=10),
+        transforms.ColorJitter(brightness=0.1, contrast=0.1),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        )
+    ])
 
-    train_indices, val_indices = train_test_split(range(len(dataset)), test_size=VAL_SIZE, random_state=RANDOM_SEED, stratify=dataset.targets)
-    train_dataset, val_dataset = Subset(dataset, train_indices), Subset(dataset, val_indices)
+    val_transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        )
+    ])
+
+    train_dataset = WoolInsulationPipesDataset(root=DATASET_DIR, transform=train_transform)
+    val_dataset = WoolInsulationPipesDataset(root=DATASET_DIR, transform=val_transform)
+
+    train_indices, val_indices = train_test_split(range(len(train_dataset)), test_size=VAL_SIZE, random_state=RANDOM_SEED, stratify=train_dataset.targets)
+    train_dataset, val_dataset = Subset(train_dataset, train_indices), Subset(val_dataset, val_indices)
 
     train_dataloader = torch.utils.data.DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
     val_dataloader = torch.utils.data.DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
