@@ -11,10 +11,17 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import Subset
 from torchvision import transforms
 
-from config import (PROJECT_DIR, DATASET_DIR, ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, VAL_SIZE, CLASS_WEIGHTS)
+from config import (
+    PROJECT_DIR, DATASET_DIR, 
+    ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, 
+    VAL_SIZE, CLASS_WEIGHTS, MEAN, STD
+)
+
 from dataset import WoolInsulationPipesDataset
 from lit_classifier import LitClassifier
 from models.basic_cnn import BasicCNN
+
+from export_onnx import export_onnx
 
 if __name__ == "__main__":
 
@@ -26,18 +33,12 @@ if __name__ == "__main__":
         transforms.RandomRotation(degrees=10),
         transforms.ColorJitter(brightness=0.1, contrast=0.1),
         transforms.ToTensor(),
-        transforms.Normalize(
-            mean=[0.485, 0.456, 0.406],
-            std=[0.229, 0.224, 0.225]
-        )
+        transforms.Normalize(mean=MEAN, std=STD)
     ])
 
     val_transform = transforms.Compose([
         transforms.ToTensor(),
-        transforms.Normalize(
-            mean=[0.485, 0.456, 0.406],
-            std=[0.229, 0.224, 0.225]
-        )
+        transforms.Normalize(mean=MEAN, std=STD)
     ])
 
     train_dataset = WoolInsulationPipesDataset(root=DATASET_DIR, transform=train_transform)
@@ -63,3 +64,5 @@ if __name__ == "__main__":
 
     print("Best model:", checkpoint.best_model_path)
     print("Best F1:", checkpoint.best_model_score)
+
+    export_onnx(model.model)

@@ -15,3 +15,7 @@ scikit-learn==1.9.1
 
 # Data Visualization
 matplotlib==3.11.2
+
+# Other
+python-dotenv==1.2.4
+onnx==1.23.2
