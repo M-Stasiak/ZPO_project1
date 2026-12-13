@@ -2,6 +2,7 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent
 DATASET_DIR = PROJECT_DIR / "data" / "wool_pipes_dataset"
+PLOTS_DIR = PROJECT_DIR / "plots"
 
 
 ACCELERATOR = "gpu"  # "cpu", "auto"

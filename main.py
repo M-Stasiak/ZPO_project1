@@ -12,7 +12,7 @@ from torch.utils.data import Subset
 from torchvision import transforms
 
 from config import (
-    PROJECT_DIR, DATASET_DIR, 
+    PROJECT_DIR, DATASET_DIR, PLOTS_DIR,
     ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, 
     VAL_SIZE, CLASS_WEIGHTS, MEAN, STD
 )
@@ -28,6 +28,8 @@ from models.mobilenet_v3_large import create_mobilenet_v3_large
 from models.densenet121 import create_densenet121
 
 from export_onnx import export_onnx
+from plot_metrics import plot_metrics, plot_confusion_matrix
+from grad_cam import plot_qualitative_panel
 
 if __name__ == "__main__":
 
@@ -73,9 +75,16 @@ if __name__ == "__main__":
     trainer = L.Trainer(max_epochs=EPOCHS, accelerator=ACCELERATOR, devices=1, callbacks=[early_stopping, checkpoint], log_every_n_steps=1)
 
     trainer.fit(model=model, train_dataloaders=train_dataloader, val_dataloaders=val_dataloader)
+
+    log_dir = Path(trainer.logger.log_dir)
+    plot_metrics(log_dir, PLOTS_DIR)
+
     trainer.validate(model=model, dataloaders=val_dataloader, ckpt_path="best")
 
     print("Best model:", checkpoint.best_model_path)
     print("Best F1:", checkpoint.best_model_score)
+
+    plot_confusion_matrix(model.model, val_dataloader, PLOTS_DIR)
+    plot_qualitative_panel(model.model, val_dataloader, PLOTS_DIR)
 
     export_onnx(model.model)
