@@ -14,7 +14,7 @@ from torchvision import transforms
 from config import (
     PROJECT_DIR, DATASET_DIR, PLOTS_DIR,
     ACCELERATOR, BATCH_SIZE, EPOCHS, LEARNING_RATE, RANDOM_SEED, 
-    VAL_SIZE, CLASS_WEIGHTS, MEAN, STD
+    VAL_SIZE, CLASS_WEIGHTS, IMAGE_SIZE, MEAN, STD
 )
 
 from dataset import WoolInsulationPipesDataset
@@ -41,11 +41,13 @@ if __name__ == "__main__":
         transforms.RandomRotation(degrees=10),
         transforms.ColorJitter(brightness=0.1, contrast=0.1),
         transforms.ToTensor(),
+        transforms.Resize((IMAGE_SIZE, IMAGE_SIZE), antialias=False),
         transforms.Normalize(mean=MEAN, std=STD)
     ])
 
     val_transform = transforms.Compose([
         transforms.ToTensor(),
+        transforms.Resize((IMAGE_SIZE, IMAGE_SIZE), antialias=False),
         transforms.Normalize(mean=MEAN, std=STD)
     ])
 

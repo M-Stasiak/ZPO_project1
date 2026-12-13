@@ -1,7 +1,9 @@
 import torch
 from torch import nn
 
-from config import PROJECT_DIR, MEAN, STD
+import torch.nn.functional as F
+
+from config import PROJECT_DIR, MEAN, STD, IMAGE_SIZE
 
 
 class DeployModel(nn.Module):
@@ -14,7 +16,9 @@ class DeployModel(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = x / 255.0
-        return self.model((x - self.mean) / self.std)
+        x = F.interpolate(x, size=(IMAGE_SIZE, IMAGE_SIZE), mode="bilinear", align_corners=False)
+        x = (x - self.mean) / self.std
+        return self.model(x)
 
 
 def export_onnx(model: nn.Module):
