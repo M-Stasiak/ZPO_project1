@@ -20,6 +20,12 @@ from config import (
 from dataset import WoolInsulationPipesDataset
 from lit_classifier import LitClassifier
 from models.basic_cnn import BasicCNN
+from models.resnet18 import create_resnet18
+from models.resnet34 import create_resnet34
+from models.efficientnet_b0 import create_efficientnet_b0
+from models.efficientnet_b1 import create_efficientnet_b1
+from models.mobilenet_v3_large import create_mobilenet_v3_large
+from models.densenet121 import create_densenet121
 
 from export_onnx import export_onnx
 
@@ -52,12 +58,19 @@ if __name__ == "__main__":
 
     # torch.set_float32_matmul_precision("high")
 
-    # early_stopping = EarlyStopping(monitor="val_f1", mode="max", patience=20)
+    early_stopping = EarlyStopping(monitor="val_f1", mode="max", patience=20, verbose=True)
     checkpoint = ModelCheckpoint(monitor="val_f1", mode="max", save_top_k=1)
 
-    cnn = BasicCNN(num_classes=2)
+    # cnn = BasicCNN(num_classes=2)
+    cnn = create_resnet18(num_classes=2, pretrained=True)
+    # cnn = create_resnet34(num_classes=2, pretrained=True)
+    # cnn = create_efficientnet_b0(num_classes=2, pretrained=True)
+    # cnn = create_efficientnet_b1(num_classes=2, pretrained=True)
+    # cnn = create_mobilenet_v3_large(num_classes=2, pretrained=True)
+    # cnn = create_densenet121(num_classes=2, pretrained=True)
+
     model = LitClassifier(cnn, learning_rate=LEARNING_RATE, class_weights=CLASS_WEIGHTS)
-    trainer = L.Trainer(max_epochs=EPOCHS, accelerator=ACCELERATOR, devices=1, callbacks=[checkpoint], log_every_n_steps=1)
+    trainer = L.Trainer(max_epochs=EPOCHS, accelerator=ACCELERATOR, devices=1, callbacks=[early_stopping, checkpoint], log_every_n_steps=1)
 
     trainer.fit(model=model, train_dataloaders=train_dataloader, val_dataloaders=val_dataloader)
     trainer.validate(model=model, dataloaders=val_dataloader, ckpt_path="best")

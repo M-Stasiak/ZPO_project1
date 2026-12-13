@@ -7,7 +7,7 @@ DATASET_DIR = PROJECT_DIR / "data" / "wool_pipes_dataset"
 ACCELERATOR = "gpu"  # "cpu", "auto"
 BATCH_SIZE = 32
 EPOCHS = 200
-LEARNING_RATE = 1e-3
+LEARNING_RATE = 1e-5
 RANDOM_SEED = 42
 
 VAL_SIZE = 0.2
